@@ -85,7 +85,13 @@ internal static class PowerShellRunner
     /// </summary>
     public static async Task<string> RunAsync(string shell, string mode, string argument)
     {
-        var psi = new ProcessStartInfo(shell, ["-NoProfile", "-NonInteractive", mode, argument])
+        var executable = shell switch
+        {
+            "pwsh" => "pwsh",
+            "powershell" when OperatingSystem.IsWindows() => "powershell",
+            _ => throw new ArgumentException("Moteur PowerShell non autorisé.", nameof(shell))
+        };
+        var psi = new ProcessStartInfo(executable, ["-NoProfile", "-NonInteractive", mode, argument])
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
